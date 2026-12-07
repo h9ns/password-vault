@@ -14,6 +14,7 @@ passwords that are on a list of commonly used passwords, and generates strong ra
 - Passwords on a list of commonly used passwords are always rated weak.
 - A generator makes strong random passwords.
 - Changing a password keeps the old one in a history, and an old password cannot be used again.
+- Passwords used for more than one site are flagged as reused.
 
 ## Design
 
