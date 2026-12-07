@@ -8,6 +8,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
@@ -37,6 +38,8 @@ public class VaultStorage {
                 statement.execute("CREATE TABLE IF NOT EXISTS meta (name TEXT PRIMARY KEY, value TEXT NOT NULL)");
                 statement.execute("CREATE TABLE IF NOT EXISTS credentials (site TEXT PRIMARY KEY COLLATE NOCASE,"
                         + " username TEXT NOT NULL, password TEXT NOT NULL)");
+                statement.execute("CREATE TABLE IF NOT EXISTS password_history (id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                        + " site TEXT NOT NULL COLLATE NOCASE, password TEXT NOT NULL, changed_at TEXT NOT NULL)");
             }
             String savedSalt = getMeta(connection, "salt");
             if (savedSalt == null) {
@@ -99,10 +102,69 @@ public class VaultStorage {
         try (Connection connection = open();
                 PreparedStatement statement = connection.prepareStatement("DELETE FROM credentials WHERE site = ?")) {
             statement.setString(1, site);
+            try (PreparedStatement history = connection.prepareStatement(
+                    "DELETE FROM password_history WHERE site = ?")) {
+                history.setString(1, site);
+                history.executeUpdate();
+            }
             return statement.executeUpdate() > 0;
         } catch (SQLException e) {
             throw new IllegalStateException("Could not delete the login", e);
         }
+    }
+
+    /**
+     * Saves a new password for a credential and keeps the old password in its history.
+     * Both changes are made in one transaction, so either both are saved or neither is.
+     *
+     * @param updated     the credential with the new password
+     * @param oldPassword the password being replaced
+     * @param changedAt   when the change happened
+     * @throws IllegalStateException if the database cannot be written
+     */
+    public void updatePassword(Credential updated, String oldPassword, Instant changedAt) {
+        try (Connection connection = open()) {
+            connection.setAutoCommit(false);
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "INSERT INTO password_history (site, password, changed_at) VALUES (?, ?, ?)")) {
+                statement.setString(1, updated.getSite());
+                statement.setString(2, crypto.encrypt(oldPassword));
+                statement.setString(3, changedAt.toString());
+                statement.executeUpdate();
+                insert(connection, updated);
+                connection.commit();
+            } catch (SQLException e) {
+                connection.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not change the password", e);
+        }
+    }
+
+    /**
+     * Loads the earlier passwords of a site, newest first.
+     *
+     * @param site the site name, ignoring upper and lower case
+     * @return the history entries, empty if there are none
+     * @throws IllegalStateException if the database cannot be read
+     */
+    public List<PasswordHistoryEntry> loadHistory(String site) {
+        List<PasswordHistoryEntry> history = new ArrayList<>();
+        try (Connection connection = open();
+                PreparedStatement statement = connection.prepareStatement(
+                        "SELECT password, changed_at FROM password_history WHERE site = ? ORDER BY id DESC")) {
+            statement.setString(1, site);
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    history.add(new PasswordHistoryEntry(crypto.decrypt(rows.getString(1)),
+                            Instant.parse(rows.getString(2))));
+                }
+            }
+        } catch (SQLException | GeneralSecurityException e) {
+            throw new IllegalStateException("Could not read the password history", e);
+        }
+        return history;
     }
 
     private void checkMasterPassword(String verifier) {

@@ -1,5 +1,6 @@
 package com.hans.passwordvault;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -92,5 +93,37 @@ public class Vault {
      */
     public List<Credential> getWeak(PasswordStrengthChecker checker) {
         return credentials.stream().filter(c -> checker.check(c.getPassword()) == Strength.WEAK).toList();
+    }
+
+    /**
+     * Changes the password of a saved login and keeps the old password in its history.
+     * A password that this login has used before cannot be used again.
+     *
+     * @param site        the site name, ignoring upper and lower case
+     * @param newPassword the new password, must not be empty
+     * @throws IllegalArgumentException if the site is not saved, the password is empty,
+     *                                  or the password was already used for this site
+     */
+    public void updatePassword(String site, String newPassword) {
+        Credential current = findBySite(site)
+                .orElseThrow(() -> new IllegalArgumentException(site + " is not saved"));
+        Credential updated = new Credential(current.getSite(), current.getUsername(), newPassword);
+        boolean usedBefore = newPassword.equals(current.getPassword())
+                || storage.loadHistory(current.getSite()).stream().anyMatch(e -> e.password().equals(newPassword));
+        if (usedBefore) {
+            throw new IllegalArgumentException("That password was already used for " + current.getSite());
+        }
+        storage.updatePassword(updated, current.getPassword(), Instant.now());
+        credentials.set(credentials.indexOf(current), updated);
+    }
+
+    /**
+     * Returns the earlier passwords of a login, newest first.
+     *
+     * @param site the site name, ignoring upper and lower case
+     * @return the history, empty if the site is not saved or its password was never changed
+     */
+    public List<PasswordHistoryEntry> getHistory(String site) {
+        return findBySite(site).map(c -> storage.loadHistory(c.getSite())).orElse(List.of());
     }
 }
