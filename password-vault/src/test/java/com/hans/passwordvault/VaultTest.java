@@ -163,4 +163,36 @@ class VaultTest {
 
         assertFalse(vault.getHistory("a.com").get(0).toString().contains("Old-pw-1!"));
     }
+
+    @Test
+    void getReusedReturnsEveryLoginThatSharesAPassword() {
+        Vault vault = open();
+        vault.add(new Credential("a.com", "hans", "Same-pw-1!"));
+        vault.add(new Credential("b.com", "hans", "Same-pw-1!"));
+        vault.add(new Credential("c.com", "hans", "Other-pw-2@"));
+
+        List<Credential> reused = vault.getReused();
+
+        assertEquals(2, reused.size());
+        assertEquals("a.com", reused.get(0).getSite());
+        assertEquals("b.com", reused.get(1).getSite());
+    }
+
+    @Test
+    void getReusedIsEmptyWhenEveryPasswordIsDifferent() {
+        Vault vault = open();
+        vault.add(new Credential("a.com", "hans", "One-pw-1!"));
+        vault.add(new Credential("b.com", "hans", "Two-pw-2@"));
+
+        assertTrue(vault.getReused().isEmpty());
+    }
+
+    @Test
+    void getReusedIsCaseSensitive() {
+        Vault vault = open();
+        vault.add(new Credential("a.com", "hans", "Same-pw-1!"));
+        vault.add(new Credential("b.com", "hans", "same-pw-1!"));
+
+        assertTrue(vault.getReused().isEmpty());
+    }
 }

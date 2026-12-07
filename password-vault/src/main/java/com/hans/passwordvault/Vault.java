@@ -4,8 +4,10 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * Holds all saved logins, sorted by site. Every change is written to the encrypted database right away,
@@ -125,5 +127,16 @@ public class Vault {
      */
     public List<PasswordHistoryEntry> getHistory(String site) {
         return findBySite(site).map(c -> storage.loadHistory(c.getSite())).orElse(List.of());
+    }
+
+    /**
+     * Finds the logins that share their password with at least one other login.
+     *
+     * @return the logins with a reused password, sorted by site
+     */
+    public List<Credential> getReused() {
+        Map<String, Long> uses = credentials.stream()
+                .collect(Collectors.groupingBy(Credential::getPassword, Collectors.counting()));
+        return credentials.stream().filter(c -> uses.get(c.getPassword()) > 1).toList();
     }
 }
