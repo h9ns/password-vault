@@ -20,7 +20,7 @@ jobs:
       # The tests run first. If any test fails, this step fails and no reports are uploaded.
       - name: Build, test and generate reports
         working-directory: password-vault
-        run: mvn -B test site
+        run: mvn -B verify site
 
       - name: Upload reports
         uses: actions/upload-artifact@v4
