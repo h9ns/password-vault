@@ -6,6 +6,10 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+/**
+ * Holds all saved logins, sorted by site. Every change is written to the encrypted database right away,
+ * so nothing is lost when the app closes.
+ */
 public class Vault {
     private static final Comparator<Credential> BY_SITE =
             Comparator.comparing(Credential::getSite, String.CASE_INSENSITIVE_ORDER);
@@ -13,12 +17,25 @@ public class Vault {
     private final VaultStorage storage;
     private final List<Credential> credentials;
 
+    /**
+     * Opens the vault and loads everything that was saved before.
+     *
+     * @param storage where logins are saved
+     * @throws NullPointerException if storage is null
+     */
     public Vault(VaultStorage storage) {
         this.storage = Objects.requireNonNull(storage);
         this.credentials = new ArrayList<>(storage.loadAll());
         credentials.sort(BY_SITE);
     }
 
+    /**
+     * Saves a new login.
+     *
+     * @param credential the login to add
+     * @throws IllegalArgumentException if a login for the same site is already saved (ignoring case)
+     * @throws NullPointerException     if credential is null
+     */
     public void add(Credential credential) {
         Objects.requireNonNull(credential);
         if (findBySite(credential.getSite()).isPresent()) {
@@ -29,6 +46,12 @@ public class Vault {
         credentials.sort(BY_SITE);
     }
 
+    /**
+     * Deletes the login for a site, ignoring upper and lower case.
+     *
+     * @param site the site name
+     * @return true if a login was removed
+     */
     public boolean remove(String site) {
         Optional<Credential> found = findBySite(site);
         if (found.isEmpty()) {
@@ -39,6 +62,12 @@ public class Vault {
         return true;
     }
 
+    /**
+     * Looks up a login by site, ignoring upper and lower case and spaces around the name.
+     *
+     * @param site the site name
+     * @return the login, or empty if there is none
+     */
     public Optional<Credential> findBySite(String site) {
         if (site == null) {
             return Optional.empty();
@@ -46,10 +75,21 @@ public class Vault {
         return credentials.stream().filter(c -> c.getSite().equalsIgnoreCase(site.trim())).findFirst();
     }
 
+    /**
+     * Returns all saved logins.
+     *
+     * @return an unmodifiable copy of the logins, sorted by site
+     */
     public List<Credential> getAll() {
         return List.copyOf(credentials);
     }
 
+    /**
+     * Finds the logins whose password is rated weak.
+     *
+     * @param checker the checker used to rate passwords
+     * @return the weak logins, sorted by site
+     */
     public List<Credential> getWeak(PasswordStrengthChecker checker) {
         return credentials.stream().filter(c -> checker.check(c.getPassword()) == Strength.WEAK).toList();
     }

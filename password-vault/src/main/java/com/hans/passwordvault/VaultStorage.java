@@ -12,12 +12,24 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 
+/**
+ * Saves credentials in a SQLite database file. Passwords are encrypted before they are written,
+ * so the file cannot be read without the master password.
+ */
 public class VaultStorage {
     private static final String VERIFIER_TEXT = "password-vault";
 
     private final String url;
     private final EncryptionService crypto;
 
+    /**
+     * Opens the database file, or creates it the first time with a new random salt.
+     *
+     * @param dbFile         the SQLite file
+     * @param masterPassword the master password; the caller should clear the array afterwards
+     * @throws IllegalArgumentException if the file already exists and the master password is wrong
+     * @throws IllegalStateException    if the file cannot be opened or is damaged
+     */
     public VaultStorage(Path dbFile, char[] masterPassword) {
         this.url = "jdbc:sqlite:" + dbFile.toAbsolutePath();
         try (Connection connection = open()) {
@@ -41,6 +53,12 @@ public class VaultStorage {
         }
     }
 
+    /**
+     * Loads every saved credential with its password decrypted, sorted by site.
+     *
+     * @return the saved credentials
+     * @throws IllegalStateException if the database cannot be read
+     */
     public List<Credential> loadAll() {
         List<Credential> found = new ArrayList<>();
         try (Connection connection = open();
@@ -56,6 +74,12 @@ public class VaultStorage {
         return found;
     }
 
+    /**
+     * Saves a credential, replacing the one for the same site if there is one.
+     *
+     * @param credential the login to save
+     * @throws IllegalStateException if the database cannot be written
+     */
     public void save(Credential credential) {
         try (Connection connection = open()) {
             insert(connection, credential);
@@ -64,6 +88,13 @@ public class VaultStorage {
         }
     }
 
+    /**
+     * Deletes the credential for a site, ignoring upper and lower case.
+     *
+     * @param site the site name
+     * @return true if a credential was deleted
+     * @throws IllegalStateException if the database cannot be written
+     */
     public boolean delete(String site) {
         try (Connection connection = open();
                 PreparedStatement statement = connection.prepareStatement("DELETE FROM credentials WHERE site = ?")) {

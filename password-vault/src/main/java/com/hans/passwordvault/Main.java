@@ -6,12 +6,19 @@ import java.util.Arrays;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
 
+/** Console demo of the vault logic. Run it twice with the same master password to see saved logins come back. */
 public class Main {
 
     private Main() {
         // only the static main method is used
     }
 
+    /**
+     * Opens {@code vault.db} in the current folder, adds two sample logins the first time,
+     * and prints what the logic classes can do.
+     *
+     * @param args not used
+     */
     public static void main(String[] args) {
         char[] master = readMasterPassword();
         VaultStorage storage;

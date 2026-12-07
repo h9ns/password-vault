@@ -5,7 +5,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+/** Makes random passwords that always rate as strong. */
 public class PasswordGenerator {
+    /** The shortest password this class will make. */
     public static final int MIN_LENGTH = 12;
 
     private static final String LOWER = "abcdefghijkmnopqrstuvwxyz";
@@ -16,10 +18,19 @@ public class PasswordGenerator {
 
     private final SecureRandom random = new SecureRandom();
 
+    /** Creates a generator that picks characters with {@link SecureRandom}. */
     public PasswordGenerator() {
         // nothing else to set up
     }
 
+    /**
+     * Makes a password with at least one lowercase letter, one uppercase letter, one digit and one symbol.
+     * Characters that are easy to confuse (l, I, O, 0, 1) are left out.
+     *
+     * @param length how many characters, at least {@link #MIN_LENGTH}
+     * @return the new password
+     * @throws IllegalArgumentException if the length is too short
+     */
     public String generate(int length) {
         if (length < MIN_LENGTH) {
             throw new IllegalArgumentException("Length must be at least " + MIN_LENGTH);
