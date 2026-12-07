@@ -93,4 +93,74 @@ class VaultTest {
         Vault vault = open();
         assertThrows(NullPointerException.class, () -> vault.add(null));
     }
+
+    @Test
+    void updatePasswordChangesThePasswordAndKeepsTheUsername() {
+        open().add(new Credential("a.com", "hans", "Old-pw-1!"));
+
+        open().updatePassword("A.COM", "New-pw-2@");
+
+        Credential saved = open().findBySite("a.com").orElseThrow();
+        assertEquals("New-pw-2@", saved.getPassword());
+        assertEquals("hans", saved.getUsername());
+    }
+
+    @Test
+    void updatePasswordKeepsTheOldPasswordInHistory() {
+        Vault vault = open();
+        vault.add(new Credential("a.com", "hans", "Old-pw-1!"));
+
+        vault.updatePassword("a.com", "New-pw-2@");
+        vault.updatePassword("a.com", "Newer-pw-3#");
+
+        List<PasswordHistoryEntry> history = open().getHistory("a.com");
+        assertEquals(2, history.size());
+        assertEquals("New-pw-2@", history.get(0).password());
+        assertEquals("Old-pw-1!", history.get(1).password());
+    }
+
+    @Test
+    void updatePasswordRejectsTheCurrentPassword() {
+        Vault vault = open();
+        vault.add(new Credential("a.com", "hans", "Old-pw-1!"));
+
+        assertThrows(IllegalArgumentException.class, () -> vault.updatePassword("a.com", "Old-pw-1!"));
+    }
+
+    @Test
+    void updatePasswordRejectsAPasswordFromTheHistory() {
+        Vault vault = open();
+        vault.add(new Credential("a.com", "hans", "Old-pw-1!"));
+        vault.updatePassword("a.com", "New-pw-2@");
+
+        assertThrows(IllegalArgumentException.class, () -> vault.updatePassword("a.com", "Old-pw-1!"));
+        assertEquals("New-pw-2@", vault.findBySite("a.com").orElseThrow().getPassword());
+    }
+
+    @Test
+    void updatePasswordRejectsUnknownSiteAndEmptyPassword() {
+        Vault vault = open();
+        vault.add(new Credential("a.com", "hans", "Old-pw-1!"));
+
+        assertThrows(IllegalArgumentException.class, () -> vault.updatePassword("missing.com", "New-pw-2@"));
+        assertThrows(IllegalArgumentException.class, () -> vault.updatePassword("a.com", ""));
+    }
+
+    @Test
+    void historyIsEmptyForANewLoginOrAnUnknownSite() {
+        Vault vault = open();
+        vault.add(new Credential("a.com", "hans", "Old-pw-1!"));
+
+        assertTrue(vault.getHistory("a.com").isEmpty());
+        assertTrue(vault.getHistory("missing.com").isEmpty());
+    }
+
+    @Test
+    void historyEntryNeverShowsThePasswordInToString() {
+        Vault vault = open();
+        vault.add(new Credential("a.com", "hans", "Old-pw-1!"));
+        vault.updatePassword("a.com", "New-pw-2@");
+
+        assertFalse(vault.getHistory("a.com").get(0).toString().contains("Old-pw-1!"));
+    }
 }

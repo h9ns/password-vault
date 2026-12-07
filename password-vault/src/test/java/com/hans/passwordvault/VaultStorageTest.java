@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -88,5 +89,56 @@ class VaultStorageTest {
 
         assertEquals(1, loaded.size());
         assertEquals("other", loaded.get(0).getUsername());
+    }
+
+    @Test
+    void updatePasswordSavesNewPasswordAndKeepsTheOldOneInHistory() {
+        VaultStorage storage = new VaultStorage(file(), MASTER);
+        storage.save(new Credential("a.com", "hans", "old-pw"));
+        Instant when = Instant.parse("2026-12-01T10:15:30Z");
+
+        storage.updatePassword(new Credential("a.com", "hans", "new-pw"), "old-pw", when);
+
+        VaultStorage reopened = new VaultStorage(file(), MASTER);
+        assertEquals("new-pw", reopened.loadAll().get(0).getPassword());
+        List<PasswordHistoryEntry> history = reopened.loadHistory("A.com");
+        assertEquals(1, history.size());
+        assertEquals("old-pw", history.get(0).password());
+        assertEquals(when, history.get(0).changedAt());
+    }
+
+    @Test
+    void historyIsNewestFirst() {
+        VaultStorage storage = new VaultStorage(file(), MASTER);
+        storage.save(new Credential("a.com", "hans", "pw1"));
+        storage.updatePassword(new Credential("a.com", "hans", "pw2"), "pw1", Instant.now());
+        storage.updatePassword(new Credential("a.com", "hans", "pw3"), "pw2", Instant.now());
+
+        List<PasswordHistoryEntry> history = storage.loadHistory("a.com");
+
+        assertEquals("pw2", history.get(0).password());
+        assertEquals("pw1", history.get(1).password());
+    }
+
+    @Test
+    void oldPasswordsAreNotWrittenAsPlainText() throws IOException {
+        VaultStorage storage = new VaultStorage(file(), MASTER);
+        storage.save(new Credential("a.com", "hans", "first-pw"));
+        storage.updatePassword(new Credential("a.com", "hans", "second-pw"), "first-pw", Instant.now());
+
+        String raw = new String(Files.readAllBytes(file()), StandardCharsets.ISO_8859_1);
+
+        assertFalse(raw.contains("first-pw"));
+    }
+
+    @Test
+    void deletingALoginAlsoDeletesItsHistory() {
+        VaultStorage storage = new VaultStorage(file(), MASTER);
+        storage.save(new Credential("a.com", "hans", "pw1"));
+        storage.updatePassword(new Credential("a.com", "hans", "pw2"), "pw1", Instant.now());
+
+        storage.delete("a.com");
+
+        assertTrue(storage.loadHistory("a.com").isEmpty());
     }
 }

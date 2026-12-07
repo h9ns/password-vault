@@ -13,6 +13,7 @@ passwords that are on a list of commonly used passwords, and generates strong ra
 - Every password is rated weak, fair or strong.
 - Passwords on a list of commonly used passwords are always rated weak.
 - A generator makes strong random passwords.
+- Changing a password keeps the old one in a history, and an old password cannot be used again.
 
 ## Design
 
@@ -29,6 +30,7 @@ with no JavaFX classes.
 | `CommonPasswordList` | The list of commonly used passwords |
 | `PasswordGenerator` | Makes strong random passwords |
 | `Strength` | Enum: WEAK, FAIR, STRONG |
+| `PasswordHistoryEntry` | An earlier password of a login and when it was replaced |
 
 ## Running the app
 
