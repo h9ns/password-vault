@@ -57,8 +57,11 @@ password; History shows its earlier passwords.
 ## Tests and reports
 
 ```
-mvn test site
+mvn verify site
 ```
+
+`verify` fails the build if instruction coverage is under 80% or branch coverage is under 70%.
+The JavaFX classes are left out of the coverage check.
 
 - JavaDoc: `password-vault/target/site/reports/apidocs/index.html`
 - JaCoCo coverage: `password-vault/target/site/jacoco/index.html`
