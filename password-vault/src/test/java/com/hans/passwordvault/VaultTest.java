@@ -195,4 +195,44 @@ class VaultTest {
 
         assertTrue(vault.getReused().isEmpty());
     }
+
+    @Test
+    void searchMatchesPartOfTheSiteIgnoringCase() {
+        Vault vault = open();
+        vault.add(new Credential("github.com", "hans", "pw1"));
+        vault.add(new Credential("gitlab.com", "hans", "pw2"));
+        vault.add(new Credential("mail.com", "hans", "pw3"));
+
+        assertEquals(2, vault.search("GIT").size());
+    }
+
+    @Test
+    void searchMatchesPartOfTheUsername() {
+        Vault vault = open();
+        vault.add(new Credential("school.edu", "hans.student", "pw1"));
+        vault.add(new Credential("mail.com", "volleyball", "pw2"));
+
+        List<Credential> found = vault.search("student");
+
+        assertEquals(1, found.size());
+        assertEquals("school.edu", found.get(0).getSite());
+    }
+
+    @Test
+    void blankOrNullSearchReturnsEverything() {
+        Vault vault = open();
+        vault.add(new Credential("a.com", "hans", "pw1"));
+        vault.add(new Credential("b.com", "hans", "pw2"));
+
+        assertEquals(2, vault.search("   ").size());
+        assertEquals(2, vault.search(null).size());
+    }
+
+    @Test
+    void searchWithNoMatchIsEmpty() {
+        Vault vault = open();
+        vault.add(new Credential("a.com", "hans", "pw1"));
+
+        assertTrue(vault.search("zzz").isEmpty());
+    }
 }
