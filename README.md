@@ -34,4 +34,16 @@ with no JavaFX classes.
 
 Needs Java 21 or newer and Maven. Run the commands inside the `password-vault` folder.
 
-In VS Code, open `Main.java` and click Run.
+```
+mvn compile exec:java -Dexec.mainClass=com.hans.passwordvault.Main
+```
+
+This runs a console demo of the logic. It asks for a master password and creates `vault.db`
+in the current folder. Run it twice with the same master password to see the saved logins load
+again. A wrong master password is rejected.
+
+## Security notes
+
+This is a class project, not an audited product. The master password is never stored; the vault
+keeps only a random salt and an encrypted check value. If the master password is lost, the saved
+passwords cannot be recovered.
