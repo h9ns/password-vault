@@ -9,6 +9,10 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -140,5 +144,27 @@ class VaultStorageTest {
         storage.delete("a.com");
 
         assertTrue(storage.loadHistory("a.com").isEmpty());
+    }
+
+    @Test
+    void damagedVaultFileIsReported() throws SQLException {
+        new VaultStorage(file(), MASTER);
+        try (Connection connection = DriverManager.getConnection("jdbc:sqlite:" + file());
+                Statement statement = connection.createStatement()) {
+            statement.execute("DELETE FROM meta WHERE name = 'verifier'");
+        }
+        assertThrows(IllegalStateException.class, () -> new VaultStorage(file(), MASTER));
+    }
+
+    @Test
+    void fileThatIsNotADatabaseIsReported() throws IOException {
+        Files.writeString(file(), "this is not a database, just some text that is long enough to have a header");
+        assertThrows(IllegalStateException.class, () -> new VaultStorage(file(), MASTER));
+    }
+
+    @Test
+    void folderThatDoesNotExistIsReported() {
+        Path missing = dir.resolve("no-such-folder").resolve("vault.db");
+        assertThrows(IllegalStateException.class, () -> new VaultStorage(missing, MASTER));
     }
 }

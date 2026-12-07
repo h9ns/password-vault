@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.security.GeneralSecurityException;
 import java.util.Arrays;
+import java.util.Base64;
 import org.junit.jupiter.api.Test;
 
 class EncryptionServiceTest {
@@ -50,5 +51,13 @@ class EncryptionServiceTest {
     @Test
     void saltsAreRandom() {
         assertFalse(Arrays.equals(EncryptionService.newSalt(), EncryptionService.newSalt()));
+    }
+
+    @Test
+    void changedDataIsRejected() {
+        byte[] data = Base64.getDecoder().decode(service.encrypt("secret"));
+        data[data.length - 1] ^= 1;
+        String changed = Base64.getEncoder().encodeToString(data);
+        assertThrows(GeneralSecurityException.class, () -> service.decrypt(changed));
     }
 }
