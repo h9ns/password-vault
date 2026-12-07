@@ -11,6 +11,10 @@ import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.PBEKeySpec;
 import javax.crypto.spec.SecretKeySpec;
 
+/**
+ * Encrypts and decrypts text with AES-256-GCM. The key is made from the master password
+ * and a random salt with PBKDF2, so the master password itself is never stored.
+ */
 public class EncryptionService {
     private static final int ITERATIONS = 600_000;
     private static final int KEY_BITS = 256;
@@ -21,6 +25,13 @@ public class EncryptionService {
     private final SecretKey key;
     private final SecureRandom random = new SecureRandom();
 
+    /**
+     * Makes the key from the master password. The caller should clear the array afterwards.
+     *
+     * @param masterPassword the master password
+     * @param salt           random bytes saved with the vault, see {@link #newSalt()}
+     * @throws IllegalStateException if the key cannot be made
+     */
     public EncryptionService(char[] masterPassword, byte[] salt) {
         PBEKeySpec spec = new PBEKeySpec(masterPassword, salt, ITERATIONS, KEY_BITS);
         try {
@@ -34,12 +45,24 @@ public class EncryptionService {
         }
     }
 
+    /**
+     * Makes a new random salt.
+     *
+     * @return 16 random bytes
+     */
     public static byte[] newSalt() {
         byte[] salt = new byte[SALT_BYTES];
         new SecureRandom().nextBytes(salt);
         return salt;
     }
 
+    /**
+     * Encrypts text. Each call gives a different result because a new random IV is used every time.
+     *
+     * @param plainText the text to protect
+     * @return Base64 text holding the IV followed by the encrypted bytes
+     * @throws IllegalStateException if encryption fails
+     */
     public String encrypt(String plainText) {
         try {
             byte[] iv = new byte[IV_BYTES];
@@ -56,6 +79,13 @@ public class EncryptionService {
         }
     }
 
+    /**
+     * Decrypts text made by {@link #encrypt(String)}.
+     *
+     * @param cipherText the Base64 text
+     * @return the original text
+     * @throws GeneralSecurityException if the key is wrong or the data was changed
+     */
     public String decrypt(String cipherText) throws GeneralSecurityException {
         byte[] data;
         try {
