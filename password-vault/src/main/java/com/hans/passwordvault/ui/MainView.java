@@ -56,6 +56,7 @@ public final class MainView extends BorderPane {
     private final Label message = new Label();
     private final Label summary = new Label();
     private final Button copy = new Button("Copy password");
+    private final Button history = new Button("History");
     private final Button delete = new Button("Delete");
     private Set<Credential> reused = Set.of();
 
@@ -151,9 +152,10 @@ public final class MainView extends BorderPane {
     private HBox buildStatusBar() {
         summary.getStyleClass().add("muted");
         copy.setOnAction(e -> copySelected());
+        history.setOnAction(e -> showHistory());
         delete.getStyleClass().add("danger");
         delete.setOnAction(e -> deleteSelected());
-        HBox bar = new HBox(10, summary, spacer(), copy, delete);
+        HBox bar = new HBox(10, summary, spacer(), copy, history, delete);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.getStyleClass().add("status-bar");
         return bar;
@@ -175,6 +177,7 @@ public final class MainView extends BorderPane {
         site.setDisable(editing);
         username.setDisable(editing);
         copy.setDisable(!editing);
+        history.setDisable(!editing);
         delete.setDisable(!editing);
         setMessage("", false);
     }
@@ -223,6 +226,17 @@ public final class MainView extends BorderPane {
             }
         });
         wait.play();
+    }
+
+    private void showHistory() {
+        Credential selected = table.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            return;
+        }
+        HistoryDialog dialog = new HistoryDialog(selected, vault.getHistory(selected.getSite()));
+        dialog.initOwner(getScene().getWindow());
+        dialog.getDialogPane().getStylesheets().addAll(getScene().getStylesheets());
+        dialog.showAndWait();
     }
 
     private void deleteSelected() {
