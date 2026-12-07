@@ -35,6 +35,7 @@ with no JavaFX classes.
 | `Strength` | Enum: WEAK, FAIR, STRONG |
 | `PasswordHistoryEntry` | An earlier password of a login and when it was replaced |
 | `ui.App`, `ui.LoginView`, `ui.MainView`, `ui.StrengthMeter` | The JavaFX screens |
+| `ui.HistoryDialog` | Shows the password history of a login |
 
 ## Running the app
 
@@ -50,7 +51,8 @@ in the folder the app was started from. That file is ignored by git, so it is ne
 
 The main window has a search box and a Lock button at the top, the table of saved logins in the
 middle, and the login form on the right (with a strength bar, Show, Generate and Save).
-Copy password and Delete are at the bottom. Select a row to change that login's password.
+Copy password, History and Delete are at the bottom. Select a row to change that login's
+password; History shows its earlier passwords.
 
 ## Tests and reports
 
