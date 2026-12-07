@@ -15,6 +15,7 @@ passwords that are on a list of commonly used passwords, and generates strong ra
 - A generator makes strong random passwords.
 - Changing a password keeps the old one in a history, and an old password cannot be used again.
 - Passwords used for more than one site are flagged as reused.
+- Logins can be searched by site or username.
 
 ## Design
 

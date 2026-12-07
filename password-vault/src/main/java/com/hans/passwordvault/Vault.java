@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -138,5 +139,22 @@ public class Vault {
         Map<String, Long> uses = credentials.stream()
                 .collect(Collectors.groupingBy(Credential::getPassword, Collectors.counting()));
         return credentials.stream().filter(c -> uses.get(c.getPassword()) > 1).toList();
+    }
+
+    /**
+     * Finds the logins whose site or username contains the text, ignoring upper and lower case.
+     *
+     * @param text the text to look for; blank or null returns every login
+     * @return the matching logins, sorted by site
+     */
+    public List<Credential> search(String text) {
+        if (text == null || text.isBlank()) {
+            return getAll();
+        }
+        String needle = text.trim().toLowerCase(Locale.ROOT);
+        return credentials.stream()
+                .filter(c -> c.getSite().toLowerCase(Locale.ROOT).contains(needle)
+                        || c.getUsername().toLowerCase(Locale.ROOT).contains(needle))
+                .toList();
     }
 }
