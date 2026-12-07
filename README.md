@@ -42,6 +42,18 @@ This runs a console demo of the logic. It asks for a master password and creates
 in the current folder. Run it twice with the same master password to see the saved logins load
 again. A wrong master password is rejected.
 
+## Tests and reports
+
+```
+mvn test site
+```
+
+- JavaDoc: `password-vault/target/site/reports/apidocs/index.html`
+- JaCoCo coverage: `password-vault/target/site/jacoco/index.html`
+
+The GitHub workflow in `.github/workflows/build.yaml` runs the same build on every push and
+uploads both reports as an artifact named `reports`.
+
 ## Security notes
 
 This is a class project, not an audited product. The master password is never stored; the vault
