@@ -16,6 +16,7 @@ passwords that are on a list of commonly used passwords, and generates strong ra
 - Changing a password keeps the old one in a history, and an old password cannot be used again.
 - Passwords used for more than one site are flagged as reused.
 - Logins can be searched by site or username.
+- The copy button puts a password on the clipboard and clears it again after 20 seconds.
 
 ## Design
 
@@ -33,18 +34,23 @@ with no JavaFX classes.
 | `PasswordGenerator` | Makes strong random passwords |
 | `Strength` | Enum: WEAK, FAIR, STRONG |
 | `PasswordHistoryEntry` | An earlier password of a login and when it was replaced |
+| `ui.App`, `ui.LoginView`, `ui.MainView`, `ui.StrengthMeter` | The JavaFX screens |
 
 ## Running the app
 
 Needs Java 21 or newer and Maven. Run the commands inside the `password-vault` folder.
 
 ```
-mvn compile exec:java -Dexec.mainClass=com.hans.passwordvault.Main
+mvn javafx:run
 ```
 
-This runs a console demo of the logic. It asks for a master password and creates `vault.db`
-in the current folder. Run it twice with the same master password to see the saved logins load
-again. A wrong master password is rejected.
+Or open `Main.java` in VS Code and click Run. The first time, the app asks you to create a
+master password; after that it asks for it to unlock the vault. The vault is saved in `vault.db`
+in the folder the app was started from. That file is ignored by git, so it is never committed.
+
+The main window has a search box and a Lock button at the top, the table of saved logins in the
+middle, and the login form on the right (with a strength bar, Show, Generate and Save).
+Copy password and Delete are at the bottom. Select a row to change that login's password.
 
 ## Tests and reports
 

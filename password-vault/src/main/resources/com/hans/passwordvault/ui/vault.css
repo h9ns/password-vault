@@ -1,0 +1,146 @@
+/* Dark theme for the Password Vault app. Modena derives most colors from these few values. */
+.root {
+    -fx-base: #2b3241;
+    -fx-background: #1c212b;
+    -fx-control-inner-background: #242a36;
+    -fx-control-inner-background-alt: #283040;
+    -fx-accent: #4c8dff;
+    -fx-focus-color: #4c8dff;
+    -fx-faint-focus-color: #4c8dff33;
+    -fx-font-size: 13px;
+}
+
+.header,
+.status-bar {
+    -fx-background-color: #151920;
+    -fx-padding: 14 20 14 20;
+}
+
+.title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f2f4f8;
+}
+
+.section-title {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f2f4f8;
+    -fx-padding: 0 0 4 0;
+}
+
+.field-label {
+    -fx-text-fill: #c3cbd8;
+    -fx-font-size: 12px;
+}
+
+.muted {
+    -fx-text-fill: #97a1b3;
+}
+
+.error {
+    -fx-text-fill: #ff8a80;
+}
+
+.success {
+    -fx-text-fill: #63d47a;
+}
+
+.card {
+    -fx-background-color: #232935;
+    -fx-background-radius: 10;
+    -fx-border-color: #333b4b;
+    -fx-border-radius: 10;
+    -fx-padding: 18;
+}
+
+.login {
+    -fx-background-color: radial-gradient(center 50% 40%, radius 70%, #26304a, #1c212b);
+}
+
+.button {
+    -fx-background-radius: 6;
+    -fx-padding: 6 14 6 14;
+}
+
+.button:default {
+    -fx-base: #3a6fd9;
+}
+
+.button.danger {
+    -fx-base: #9c3a33;
+}
+
+.text-field,
+.password-field {
+    -fx-background-radius: 6;
+    -fx-padding: 6 8 6 8;
+    -fx-prompt-text-fill: #7d8799;
+}
+
+/* Strength bar: one color per rating. The label next to it always names the rating too. */
+.strength-bar > .track {
+    -fx-background-color: #333b4b;
+    -fx-background-radius: 4;
+}
+
+.strength-bar > .bar {
+    -fx-background-insets: 0;
+    -fx-background-radius: 4;
+    -fx-padding: 0.3em;
+}
+
+.strength-bar.weak > .bar {
+    -fx-background-color: #e5534b;
+}
+
+.strength-bar.fair > .bar {
+    -fx-background-color: #d9a520;
+}
+
+.strength-bar.strong > .bar {
+    -fx-background-color: #3fb950;
+}
+
+/* Table */
+.table-view {
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+}
+
+.table-view .column-header,
+.table-view .column-header-background {
+    -fx-background-color: #202633;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: #c3cbd8;
+    -fx-font-weight: bold;
+}
+
+.table-row-cell {
+    -fx-cell-size: 34px;
+}
+
+.table-cell.weak,
+.table-cell.warn {
+    -fx-text-fill: #ff8a80;
+}
+
+.table-cell.fair {
+    -fx-text-fill: #e3b341;
+}
+
+.table-cell.strong,
+.table-cell.ok {
+    -fx-text-fill: #63d47a;
+}
+
+.table-row-cell:filled:selected,
+.table-row-cell:filled:selected:focused {
+    -fx-background-color: #2f5fbf;
+}
+
+.table-row-cell:selected .table-cell {
+    -fx-text-fill: white;
+}
