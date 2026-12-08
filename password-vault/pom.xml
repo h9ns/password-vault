@@ -115,6 +115,27 @@
                     </execution>
                 </executions>
             </plugin>
+            <!-- Generates target/generated-docs/classes.puml from the compiled classes -->
+            <plugin>
+                <artifactId>plantuml-generator-maven-plugin</artifactId>
+                <groupId>de.elnarion.maven</groupId>
+                <version>3.0.1</version>
+                <executions>
+                    <execution>
+                        <id>generate-simple-diagram</id>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                        <phase>process-classes</phase>
+                        <configuration>
+                            <outputFilename>classes.puml</outputFilename>
+                            <scanPackages>
+                                <scanPackage>com.hans.passwordvault</scanPackage>
+                            </scanPackages>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
     </build>
 
