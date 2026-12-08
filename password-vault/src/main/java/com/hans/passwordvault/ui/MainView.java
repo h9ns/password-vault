@@ -35,6 +35,11 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 
+/**
+ * The main vault window, built on a BorderPane: a header with search and Lock on top, the table of
+ * saved logins in the center, the login form on the right, and a status bar with actions at the bottom.
+ * All the work is done by the logic classes; this class only shows data and passes on what the user does.
+ */
 public final class MainView extends BorderPane {
     private static final int GENERATED_LENGTH = 16;
     private static final Duration CLIPBOARD_CLEAR_DELAY = Duration.seconds(20);
@@ -60,6 +65,14 @@ public final class MainView extends BorderPane {
     private final Button delete = new Button("Delete");
     private Set<Credential> reused = Set.of();
 
+    /**
+     * Builds the window and fills the table.
+     *
+     * @param vault     the unlocked vault
+     * @param checker   rates passwords
+     * @param generator makes strong passwords for the Generate button
+     * @param onLock    called when the user clicks Lock
+     */
     public MainView(Vault vault, PasswordStrengthChecker checker, PasswordGenerator generator, Runnable onLock) {
         this.vault = vault;
         this.checker = checker;
