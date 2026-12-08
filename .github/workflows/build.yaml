@@ -29,3 +29,4 @@ jobs:
           path: |
             password-vault/target/site/reports/apidocs
             password-vault/target/site/jacoco
+            password-vault/target/generated-docs

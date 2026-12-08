@@ -20,8 +20,8 @@ passwords that are on a list of commonly used passwords, and generates strong ra
 
 ## Design
 
-The class design is in `docs/password-vault.puml` (PlantUML). It covers the program logic only,
-with no JavaFX classes.
+The class diagram is generated from the code on every build into
+`password-vault/target/generated-docs/classes.puml` (PlantUML), so it always matches the code.
 
 | Class | Job |
 |---|---|
