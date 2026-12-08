@@ -14,10 +14,20 @@ import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.layout.VBox;
 
+/**
+ * A dialog that lists the earlier passwords of one login, newest first, with the date each one was
+ * replaced. The passwords stay hidden until the user ticks Show passwords.
+ */
 public final class HistoryDialog extends Dialog<Void> {
     private static final DateTimeFormatter WHEN =
             DateTimeFormatter.ofPattern("MMM d, yyyy  h:mm a").withZone(ZoneId.systemDefault());
 
+    /**
+     * Builds the dialog.
+     *
+     * @param credential the login the history belongs to
+     * @param history    its earlier passwords, newest first
+     */
     public HistoryDialog(Credential credential, List<PasswordHistoryEntry> history) {
         setTitle("Password history");
         setHeaderText(credential.toString());

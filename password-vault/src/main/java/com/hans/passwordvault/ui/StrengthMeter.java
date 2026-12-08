@@ -7,11 +7,20 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.layout.VBox;
 
+/**
+ * A colored bar with a label that shows how strong a password is. The label always says the
+ * rating in words, so the meter does not rely on color alone.
+ */
 public final class StrengthMeter extends VBox {
     private final PasswordStrengthChecker checker;
     private final ProgressBar bar = new ProgressBar(0);
     private final Label label = new Label();
 
+    /**
+     * Creates an empty meter.
+     *
+     * @param checker the checker that rates passwords
+     */
     public StrengthMeter(PasswordStrengthChecker checker) {
         super(4);
         this.checker = checker;
@@ -23,6 +32,11 @@ public final class StrengthMeter extends VBox {
         update("");
     }
 
+    /**
+     * Rates a password and updates the bar and label.
+     *
+     * @param password the password typed so far
+     */
     public void update(String password) {
         bar.getStyleClass().removeAll("weak", "fair", "strong");
         if (password == null || password.isEmpty()) {
@@ -37,6 +51,12 @@ public final class StrengthMeter extends VBox {
         label.setText("Strength: " + displayName(strength) + note);
     }
 
+    /**
+     * Turns a rating into a word for the screen.
+     *
+     * @param strength the rating
+     * @return Weak, Fair or Strong
+     */
     static String displayName(Strength strength) {
         String name = strength.name();
         return name.charAt(0) + name.substring(1).toLowerCase(Locale.ROOT);

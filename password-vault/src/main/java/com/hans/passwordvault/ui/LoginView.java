@@ -15,6 +15,10 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
+/**
+ * The master password screen. The first time it asks the user to create a master password
+ * (typed twice, and not weak); after that it asks for the master password to unlock the vault.
+ */
 public final class LoginView extends StackPane {
     private final Path dbFile;
     private final PasswordStrengthChecker checker;
@@ -24,6 +28,13 @@ public final class LoginView extends StackPane {
     private final PasswordField confirm = new PasswordField();
     private final Label error = new Label();
 
+    /**
+     * Builds the screen.
+     *
+     * @param dbFile   the vault file; if it does not exist yet, a new vault is created
+     * @param checker  rates the new master password
+     * @param onUnlock called with the opened storage once the master password is accepted
+     */
     public LoginView(Path dbFile, PasswordStrengthChecker checker, Consumer<VaultStorage> onUnlock) {
         this.dbFile = dbFile;
         this.checker = checker;
